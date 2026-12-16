@@ -1,0 +1,13 @@
+# Never commit ADNI/NACC data or anything derived per participant (data-use agreements)
+/data/
+/outputs/
+*.nii
+*.nii.gz
+*.npy
+*.dcm
+*.zip
+*.pt
+*.pth
+configs/paths.yaml
+__pycache__/
+.venv/

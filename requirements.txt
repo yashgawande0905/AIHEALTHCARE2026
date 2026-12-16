@@ -1,0 +1,13 @@
+# Versions installed on the development machine (Python 3.13.2, Windows 11). torch built for CUDA; install per pytorch.org.
+torch==2.6.0
+numpy==2.4.6
+pandas==3.0.5
+scipy==1.15.2
+scikit-learn==1.6.1
+nibabel==5.4.2
+SimpleITK==2.5.5
+PyYAML==6.0.3
+matplotlib==3.10.1
+tabulate
+pytest==9.1.1
+pymupdf==1.28.2

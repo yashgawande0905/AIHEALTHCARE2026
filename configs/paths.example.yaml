@@ -1,0 +1,32 @@
+# Absolute paths for this machine. Every script reads paths from here; nothing else hardcodes them.
+# Source files listed under `sources` are treated as READ-ONLY and are never modified or moved.
+
+project_root: <project_root>
+
+sources:
+  nacc:
+    uds_csv: <downloads>/investigator_ftldlbd_nacc75.csv   # NACC UDS clinical export (all visits)
+    mri_csv: <downloads>/investigator_mri_nacc75.csv       # NACC MRI session metadata
+    rdd_pdf: <downloads>/uds4-rdd.pdf                       # UDS v4 researcher data dictionary
+    s3_inventory_txt: <downloads>/nacc_nifti_inventory.txt  # previous `aws s3 ls` listing (within1yr/nifti only)
+    local_archive_dirs:                                                 # folders searched for downloaded *ni.zip archives
+      - <downloads>/NACC_MRI_Test9
+      - <downloads>/NACC_MRI_Test
+      - <downloads>/NACC_MRI_Batch10
+    s3_bucket: <nacc_s3_bucket_from_your_NACC_approval>
+    s3_prefixes:
+      - investigator/MRI/within1yr/nifti/
+    aws_profile: nacc
+  adni:
+    # Set `root` once the ADNI download is complete. Until then ADNI-dependent stages report BLOCKED.
+    root: null              # extracted/converted image folder (not used: images are read directly from image_zip)
+    image_zip: <project_root>/ADNI_T1_MPRAGE_LIU2022.zip   # IDA download, raw DICOM, 5,558 images
+    ida_metadata_zip: <downloads>/ADNI_T1_MPRAGE_LIU2022_IDA_Metadata.zip
+    clinical_dir: <project_root>/data/adni/clinical   # DXSUM, PTDEMOG, DATADIC (IDA, 01-Nov-2026), ADNIMERGE2 R pkg
+  reference:
+    liu2022_pdf: <downloads>/s41598-022-20674-x.pdf
+
+data:
+  nacc: <project_root>/data/nacc
+  adni: <project_root>/data/adni
+outputs: <project_root>/outputs

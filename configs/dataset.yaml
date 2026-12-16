@@ -1,0 +1,29 @@
+# Pre-specified cohort rules. Changing anything here changes the cohort: record why in docs/DECISIONS.md.
+
+nacc:
+  # Diagnosis-to-scan linkage (Liu et al. 2022: "diagnosis within 6 months of the scanning time (closest visit)").
+  window_days: 183
+  sensitivity_window_days: [90, 365]
+  # Tie rule: two eligible visits equally close to the scan.
+  #   same label  -> keep the visit BEFORE the scan (deterministic)
+  #   different   -> send to label review queue, exclude from analysis sets
+  min_age: 55            # NACCAGE at the matched visit; Liu: "aged >= 55"
+  require_mri_t1_flag: true    # MRIT1 == 1 in the MRI metadata (provider flag; still verified from images)
+  require_nifti_flag: true     # NACCNIFT == 1
+
+  # Label rules from NACC derived variables (definitions verified in uds4-rdd.pdf).
+  labels:
+    CN:  {NACCUDSD: [1]}
+    MCI: {NACCUDSD: [3]}                          # amnestic or non-amnestic MCI, any etiology (primary analysis)
+    AD:  {NACCUDSD: [4], NACCALZP: [1], CDRGLOB_max: 1.0}   # dementia, AD primary etiology, CDR global <= 1 ("mild")
+  # Pre-specified sensitivity definitions (secondary analyses only)
+  sensitivity_labels:
+    AD_any_severity:   {NACCUDSD: [4], NACCALZP: [1]}
+    AD_any_contribution: {NACCUDSD: [4], NACCALZD: [1]}     # what the earlier pilot script used
+    MCI_AD_etiology:   {NACCUDSD: [3], NACCALZP: [1, 2]}
+
+  # Analysis sets
+  primary_set: earliest_eligible_scan_per_participant   # one scan per participant: independent observations
+  secondary_set: all_eligible_scans                     # cluster (participant) bootstrap only
+
+classes: [CN, MCI, AD]

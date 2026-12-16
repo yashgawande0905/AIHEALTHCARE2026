@@ -1,0 +1,24 @@
+# Two clearly separated configurations (see docs/REPRODUCTION.md for every deviation and its rationale).
+
+faithful:            # closest feasible reproduction of Liu et al. (2022) / public repo commit 603d0a2
+  model: {expansion: 8, feature_dim: 1024, nhid: 512, n_label: 3, norm_type: Instance, dropout_p: 0.0, use_age: false}
+  input: {crop: 96, intensity: minmax_per_volume, eval_crop: center}
+  augmentation: {gaussian_sigma_max: 1.0, gaussian_truncate: 8, random_crop: true}  # code: U(0,1); paper text: [0,1.5]
+  optim: {method: SGD, lr: 0.01, momentum: 0.0, weight_decay: 0.0, scheduler: none}  # repo config sets no momentum (torch default 0; paper text says 0.9, which diverged here); MultiStepLR built but never stepped
+  train: {batch_size: 4, val_batch_size: 2, epochs: 60, select: lowest_val_loss, amp: false, grad_accum: 1}
+  seed: 168
+
+adapted:             # resource-adapted for a 6 GB RTX 3050; every change is logged in the run's config snapshot
+  model: {expansion: 8, feature_dim: 1024, nhid: 512, n_label: 3, norm_type: Instance, dropout_p: 0.0, use_age: false}
+  input: {crop: 96, intensity: minmax_per_volume, eval_crop: center}
+  augmentation: {gaussian_sigma_max: 1.0, gaussian_truncate: 8, random_crop: true}
+  optim: {method: SGD, lr: 0.01, momentum: 0.0, weight_decay: 0.0, scheduler: none}
+  train: {batch_size: 2, val_batch_size: 2, epochs: 60, select: lowest_val_loss, amp: true, grad_accum: 2}  # effective batch 4
+  seed: 168
+
+reliability:
+  ece_bins: 15
+  coverages: [1.0, 0.9, 0.8, 0.7, 0.5]
+  tta_crops: 8          # random 96^3 crops at test time -> sample-based uncertainty without changing the model
+  ensemble_seeds: [168, 169, 170]   # only if the measured epoch time makes it feasible
+  bootstrap: {n_boot: 2000, unit: participant}
